@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ design.name }} · Interval designs{% endblock %}
+{% block body %}
+<header class="page-heading">
+  <div><div class="eyebrow"><a href="{{ url_for('designs.designs') }}">Interval designs</a> / Design detail</div><h1>{{ design.name }}</h1><p>{{ design.description or 'Versioned interval design and annotation history.' }}</p></div>
+  <div class="heading-actions"><a class="button button-secondary" href="{{ url_for('designs.designs') }}">← All designs</a></div>
+</header>
+{% if error %}<div class="flash" role="status">{{ error }}</div>{% endif %}
+<section class="card">
+  <div class="card-header"><div><h2>Design versions</h2><p>Each version preserves its original input and reference provenance.</p></div><span class="badge badge-validated">{{ versions|length }} version{% if versions|length != 1 %}s{% endif %}</span></div>
+  {% if versions %}
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Version</th><th>Assembly</th><th>Intervals</th><th>Duplicates</th><th>Overlap pairs</th><th>BED checksum</th><th>Annotation</th></tr></thead><tbody>
+    {% for version in versions %}<tr>
+      <td><span class="table-primary">v{{ version.version }}</span><span class="table-secondary">{{ version.created_at.strftime('%d %b %Y') }}</span></td>
+      <td><span class="badge badge-validated">{{ version.assembly }}</span></td><td>{{ '{:,}'.format(version.interval_count) }}</td><td>{{ version.duplicate_count }}</td><td>{{ version.overlap_count }}</td>
+      <td><span class="hash" title="{{ version.bed_sha256 }}">{{ version.bed_sha256 }}</span></td>
+      <td class="table-action"><form class="inline-form" method="post" action="{{ url_for('designs.queue_annotation', design_id=design.id, version_id=version.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-secondary button-small" type="submit">Queue API annotation</button></form></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><h3>No versions</h3><p>This design does not have any saved versions.</p></div>{% endif %}
+</section>
+
+<section class="card" style="margin-top: 1.25rem">
+  <div class="card-header"><div><h2>GenomeCoordsAPI runs</h2><p>Annotation runs are queued here and executed by the separate local runner.</p></div></div>
+  {% if annotation_runs %}
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Status</th><th>Version</th><th>Progress</th><th>Failed</th><th>Created</th><th>Details</th></tr></thead><tbody>
+    {% for run in annotation_runs %}{% set pct = ((run.completed_intervals / run.total_intervals * 100)|round|int) if run.total_intervals else 0 %}<tr>
+      <td><span class="badge badge-{{ run.status|lower }}">{{ run.status }}</span></td><td>v{{ run.design_version.version }}</td>
+      <td><div class="progress-line"><div class="progress-track" role="progressbar" aria-label="Annotation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}"><span style="width: {{ pct }}%"></span></div><small>{{ run.completed_intervals }} / {{ run.total_intervals }}</small></div></td>
+      <td>{{ run.failed_intervals }}</td><td>{{ run.created_at.strftime('%d %b %Y, %H:%M') }}</td><td><a class="text-link" href="{{ url_for('designs.annotation_progress', run_id=run.id) }}">Progress data <span aria-hidden="true">↗</span></a></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon" aria-hidden="true">A</div><h3>No annotation runs</h3><p>Queue an API annotation from one of the design versions above.</p></div>{% endif %}
+</section>
+{% endblock %}

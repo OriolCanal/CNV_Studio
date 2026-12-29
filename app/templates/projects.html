@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Projects · CNV Model Manager{% endblock %}
+{% block body %}
+<header class="page-heading">
+  <div><div class="eyebrow">Workspace</div><h1>Projects</h1><p>Organize interval designs and analysis activity by project.</p></div>
+</header>
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+<div class="grid grid-2">
+  <section class="card form-card">
+    <div class="card-header"><div><h2>Create a project</h2><p>Start a workspace for a study or analysis effort.</p></div></div>
+    <div class="card-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="field field-full"><label for="project-name">Project name</label><input id="project-name" name="name" required maxlength="200" placeholder="e.g. Exome panel evaluation"></div>
+          <div class="field field-full"><label for="project-description">Description <span class="subtle">(optional)</span></label><textarea id="project-description" name="description" placeholder="Add context for collaborators in this workspace"></textarea></div>
+        </div>
+        <div class="form-footer"><p class="form-help">Projects are visible to their owner and workspace administrators.</p><button class="button button-primary" type="submit">Create project <span aria-hidden="true">→</span></button></div>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><div><h2>Your projects</h2><p>{{ projects|length }} project{% if projects|length != 1 %}s{% endif %} in this view</p></div><span class="badge badge-validated">Local workspace</span></div>
+    {% if projects %}
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Project</th><th>Created</th></tr></thead><tbody>
+      {% for project in projects %}<tr><td><span class="table-primary">{{ project.name }}</span>{% if project.description %}<span class="table-secondary">{{ project.description }}</span>{% endif %}</td><td>{{ project.created_at.strftime('%d %b %Y') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon" aria-hidden="true">P</div><h3>No projects yet</h3><p>Create a project to begin organizing your interval designs.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

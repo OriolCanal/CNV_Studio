@@ -1,0 +1,61 @@
+# Copy this file to config.yaml and edit paths for this machine.
+# This file is loaded by the Flask app; environment variables can override
+# selected values. Do not put database credentials or SECRET_KEY here.
+
+application:
+  max_active_workflows: 1
+  runner_poll_seconds: 3
+  max_bed_upload_bytes: 268435456
+
+storage:
+  data_root: /ngs_results/
+  nextflow_work_root: /ngs_results/nextflow_work/
+  staging_root: REPLACE_WITH_LOCAL_PATH
+  registered_file_roots:
+    - REPLACE_WITH_LOCAL_ALLOWLIST_ROOT
+
+reference_assets:
+  GRCh37:
+    fasta: /raw-data/ANNOTATIONS/REF_DIR/hg19/ucsc.hg19.fasta
+    fai: /raw-data/ANNOTATIONS/REF_DIR/hg19/ucsc.hg19.fasta.fai
+    dict: /raw-data/ANNOTATIONS/REF_DIR/hg19/ucsc.hg19.dict
+    mappability_track: /raw-data/ANNOTATIONS/REF_DIR/hg19/k50.umap.bed
+    mappability_read_length: 50
+    segmental_duplication_track: /home/ocanal/REF_DIR/hg19/segmental_duplications.hg19.merged.bed
+  GRCh38:
+    fasta: /home/ocanal/REF_DIR/hg38/hg38.analysisSet.fasta
+    fai: /home/ocanal/REF_DIR/hg38/hg38.analysisSet.fasta.fai
+    dict: /home/ocanal/REF_DIR/hg38/hg38.analysisSet.dict
+    mappability_track: /home/ocanal/REF_DIR/hg38/k50.umap.bed.gz
+    mappability_read_length: 50
+    segmental_duplication_track: /home/ocanal/REF_DIR/hg38/segmental_duplications.hg38.merged.bed
+
+genome_coords_api:
+  base_url: http://172.16.83.23:8002/
+  enabled: true
+  contract_version: "0.1.0"
+  codec_factory: app.services.genome_coords_client:genome_coords_api_v01_codec
+  chunk_size: 500
+  concurrency: 2
+  timeout_seconds: 30
+  retries: 4
+  max_response_bytes: 16777216
+
+workflow:
+  executable: /home/ocanal/.local/bin/nextflow
+  pipeline_root: workflows
+  executor: local
+  # Set these only after choosing local machine limits.
+  queue_size: null
+  max_forks: null
+  resource_ceilings:
+    cpus: null
+    memory: null
+    time: null
+
+containers:
+  runtime: apptainer
+  gatk_version: REPLACE_WITH_LOCALLY_APPROVED_VERSION
+  gatk_image: REPLACE_WITH_LOCAL_PINNED_IMAGE_OR_DIGEST
+  picard_image: REPLACE_WITH_LOCAL_PINNED_IMAGE_OR_DIGEST
+  apptainer_bindpath: REPLACE_WITH_LOCAL_REFERENCE_AND_TRACK_BIND_PATHS

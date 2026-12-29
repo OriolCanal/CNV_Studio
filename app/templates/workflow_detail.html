@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Workflow details · CNV Model Manager{% endblock %}
+{% block body %}
+<header class="page-heading">
+  <div><div class="eyebrow"><a href="{{ url_for('workflows.workflows') }}">Workflows</a> / Run details</div><h1>{{ run.job_type }}</h1><p>Workflow execution record and status.</p></div>
+  <div class="heading-actions"><span class="badge badge-{{ run.status|lower }}">{{ run.status }}</span><a class="button button-secondary" href="{{ url_for('workflows.workflows') }}">← Queue</a></div>
+</header>
+<section class="card">
+  <div class="card-header"><div><h2>Run information</h2><p>Persistent record for local workflow execution.</p></div></div>
+  <div class="card-body">
+    <dl class="metadata-grid">
+      <div class="metadata-item"><dt>Run ID</dt><dd class="hash" title="{{ run.id }}">{{ run.id }}</dd></div>
+      <div class="metadata-item"><dt>Workflow type</dt><dd>{{ run.job_type }}</dd></div>
+      <div class="metadata-item"><dt>Status</dt><dd><span class="badge badge-{{ run.status|lower }}">{{ run.status }}</span></dd></div>
+      <div class="metadata-item"><dt>Project</dt><dd>{{ run.project.name if run.project else '—' }}</dd></div>
+      <div class="metadata-item"><dt>Created</dt><dd>{{ run.created_at.strftime('%d %b %Y, %H:%M') }}</dd></div>
+      <div class="metadata-item"><dt>Started</dt><dd>{{ run.started_at.strftime('%d %b %Y, %H:%M') if run.started_at else 'Not started' }}</dd></div>
+      <div class="metadata-item"><dt>Finished</dt><dd>{{ run.finished_at.strftime('%d %b %Y, %H:%M') if run.finished_at else '—' }}</dd></div>
+      <div class="metadata-item"><dt>Nextflow session</dt><dd>{{ run.nextflow_session_id or 'Not assigned' }}</dd></div>
+    </dl>
+    {% if run.error_summary %}<div class="alert" style="margin-top: 1rem"><strong>Run details:</strong> {{ run.error_summary }}</div>{% endif %}
+  </div>
+</section>
+{% endblock %}

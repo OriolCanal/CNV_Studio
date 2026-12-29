@@ -1,0 +1,16 @@
+.venv/
+.env
+config.yaml
+__pycache__/
+*.py[cod]
+instance/
+.pytest_cache/
+.coverage
+htmlcov/
+.nextflow/
+.nextflow.log*
+work/
+results/
+nextflow.trace
+nextflow-report.html
+nextflow-timeline.html

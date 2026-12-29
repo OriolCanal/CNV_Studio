@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Workflows · CNV Model Manager{% endblock %}
+{% block body %}
+<header class="page-heading">
+  <div><div class="eyebrow">Execution</div><h1>Workflow queue</h1><p>Track locally submitted workflow records and their execution state.</p></div>
+</header>
+<div class="notice" style="margin-bottom: 1.25rem"><span class="notice-mark" aria-hidden="true">i</span><div><strong>Runs execute outside the web server.</strong> Submissions are stored in the database. Start the separate local runner to process queued work.</div></div>
+<div class="grid grid-2">
+  <section class="card form-card">
+    <div class="card-header"><div><h2>Queue a workflow</h2><p>Create a durable workflow record.</p></div></div>
+    <div class="card-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="field field-full"><label for="job-type">Workflow type</label><input id="job-type" name="job_type" required maxlength="80" placeholder="e.g. interval-annotation"><span class="subtle">This labels the queued record. It does not accept or execute a shell command.</span></div>
+          <div class="field field-full"><label for="project-id">Project</label><select id="project-id" name="project_id" {% if current_user.role != 'admin' %}required{% endif %}><option value="">{% if current_user.role == 'admin' %}No project{% else %}Choose a project{% endif %}</option>{% for project in projects %}<option value="{{ project.id }}">{{ project.name }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="form-footer"><p class="form-help">The request only queues work; it does not launch Nextflow from this page.</p><button class="button button-primary" type="submit">Add to queue <span aria-hidden="true">→</span></button></div>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><div><h2>Execution model</h2><p>Local runner and compute controls.</p></div></div>
+    <div class="card-body stack">
+      <div><span class="badge badge-ready">Single machine</span><p style="margin: .65rem 0 0">Application, database, data files and compute are configured for local operation.</p></div>
+      <div><span class="badge badge-queued">PostgreSQL queue</span><p style="margin: .65rem 0 0">Workflow state is persisted; the runner claims queued work separately.</p></div>
+      <div><span class="badge badge-validated">Local concurrency</span><p style="margin: .65rem 0 0">Application active-workflow limits and Nextflow task limits are configured independently.</p></div>
+    </div>
+  </section>
+</div>
+
+<section class="card" style="margin-top: 1.25rem">
+  <div class="card-header"><div><h2>Recent runs</h2><p>Showing the latest {{ runs|length }} workflow record{% if runs|length != 1 %}s{% endif %}.</p></div></div>
+  {% if runs %}
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Workflow</th><th>Project</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>
+    {% for run in runs %}<tr><td><a class="table-primary" href="{{ url_for('workflows.workflow_detail', workflow_id=run.id) }}">{{ run.job_type }}</a><span class="table-secondary">{{ run.id }}</span></td><td>{{ run.project.name if run.project else '—' }}</td><td><span class="badge badge-{{ run.status|lower }}">{{ run.status }}</span></td><td>{{ run.created_at.strftime('%d %b %Y, %H:%M') }}</td><td><a class="text-link" href="{{ url_for('workflows.workflow_detail', workflow_id=run.id) }}">Details <span aria-hidden="true">→</span></a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon" aria-hidden="true">W</div><h3>No workflow records yet</h3><p>Queued work will appear here with its latest status.</p></div>{% endif %}
+</section>
+{% endblock %}
